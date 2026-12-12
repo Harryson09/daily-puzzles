@@ -530,6 +530,14 @@ button,a,.nc,.xc,.coin{touch-action:manipulation}
 .lb-help{align-self:center;color:var(--mut);font-weight:500;padding:6px 14px;border-radius:10px;text-decoration:underline;text-underline-offset:3px}
 @media (min-height:760px){.lb-in{justify-content:center}}
 .srow small{letter-spacing:normal;text-transform:none}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-height:50vh;overflow:auto;padding:4px}
+.lvgrid button{border-radius:14px;background:var(--key);color:var(--keyink);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px}.lvgrid button.cur{background:#34c759;color:#fff}.lvgrid b{font-size:20px;font-family:Fredoka,Rubik,sans-serif}
+.lvgrid span{display:flex;gap:2px}.lvgrid i{width:12px;height:12px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:rgba(0,0,0,.18)}.lvgrid i.on{background:#ffc531}.lvgrid .cur i:not(.on){background:rgba(255,255,255,.4)}
+.mstars{font-size:34px;letter-spacing:4px;color:#ffc531;margin:-4px 0;text-shadow:0 2px 0 rgba(0,0,0,.12)}.mstars s{text-decoration:none;color:light-dark(#ddd6c8,#444)}
+.pw{display:inline-flex;align-items:center;gap:6px}.pw svg{width:18px;height:18px}.pw em{font-style:normal;background:rgba(0,0,0,.12);border-radius:8px;padding:0 6px;font-size:12px}.pw.on{outline:3px solid #ffc531}
+#chest.aim .coin{cursor:crosshair;animation:wig .5s ease-in-out infinite alternate}@keyframes wig{from{rotate:-3deg}to{rotate:3deg}}
+.coin.smash{animation:smash .32s ease-in forwards!important}@keyframes smash{40%{scale:1.2}to{scale:0;opacity:0;rotate:40deg}}
+.lvgrid b{color:inherit}.bfoot .pw svg{width:18px;height:18px;flex:none}.bfoot .pw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -609,7 +617,7 @@ button,a,.nc,.xc,.coin{touch-action:manipulation}
  <div class="col">
   <div class="cohd"><div><small id="co-mode">Daily</small><b id="co-score">0</b></div><div><small>Best</small><b id="co-best">0</b></div></div>
   <div class="chest" id="chest" aria-label="Doubloons board. Use arrow keys or swipe." tabindex="0"></div>
-  <div class="cofoot"><button id="co-undo">Undo</button><button id="co-new">New game</button><button id="co-daily">Today's chest</button></div>
+  <div class="cofoot"><button id="co-undo">Undo</button><button id="co-ham" class="pw"><svg viewBox="0 0 24 24"><path d="M4 9l5-5 3 3-1.5 1.5L20 18l-2 2-9.5-9.5L7 12Z" fill="currentColor"/></svg>Hammer<em>1</em></button><button id="co-new">New game</button><button id="co-daily">Today's chest</button></div>
  </div>
 </section>
 
@@ -629,7 +637,7 @@ button,a,.nc,.xc,.coin{touch-action:manipulation}
   <div class="bhd"><div><small>Score</small><b id="b-score">0</b></div><div><small>Best</small><b id="b-best">0</b></div><div><small>Next</small><span id="b-next"></span></div></div>
   <div class="bjar"><canvas id="bcv" aria-label="Blobbles jar. Aim and tap to drop."></canvas></div>
   <div class="bchain" id="b-chain" aria-label="Blob chain"></div>
-  <div class="bfoot"><button id="b-new">Endless jar</button><button id="b-daily">Today's jar</button></div>
+  <div class="bfoot"><button id="b-shake" class="pw"><svg viewBox="0 0 24 24"><path d="M3 8l3-3M3 16l3 3M21 8l-3-3M21 16l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><rect x="8" y="5" width="8" height="14" rx="2" fill="currentColor"/></svg>Shake<em>1</em></button><button id="b-pop" class="pw"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="5" fill="currentColor"/><path d="M12 2v3M4 6l2 2M20 6l-2 2M3 13h2M19 13h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Pop<em>1</em></button><button id="b-new">Endless jar</button><button id="b-daily">Today's jar</button></div>
  </div>
 </section>
 
@@ -832,7 +840,7 @@ function napGen(n,r){for(;;){const cols=[],used=new Set();const place=row=>{if(r
  if(napCount(reg,n,2)===1){const pal=shuffle(RC.slice(),r);return{n,reg,sol:cols.map((c,row)=>row*n+c),pal}}}}
 const N={mode:'daily',p:null,cats:[],marks:[],errs:[],lives:3,done:false,level:1,pts:0,hint:2,auto:2,hist:[]};
 const lvlSize=l=>l<3?5:l<7?6:7;
-function napLoad(mode){N.mode=mode;N.level=store.get('cat-level',1);const n=mode==='daily'?7:lvlSize(N.level);N.p=napGen(n,rng(mode==='daily'?hash('cats'+TODAY):hash('lvl'+N.level)));
+function napLoad(mode,lvl){N.mode=mode;N.level=lvl||store.get('cat-level',1);const n=mode==='daily'?7:lvlSize(N.level);N.p=napGen(n,rng(mode==='daily'?hash('cats'+TODAY):hash('lvl'+N.level)));
  Object.assign(N,{cats:[],marks:[],errs:[],lives:3,done:false,pts:0,hint:2,auto:2,hist:[]});if(mode==='daily'){const s=store.get('cats-d-'+TODAY);if(s)Object.assign(N,{cats:s.cats,marks:s.marks,errs:s.errs,lives:s.lives,done:s.done,pts:s.pts||0,hint:s.hint??2,auto:s.auto??2})}else{const s=store.get('cats-l');if(s&&s.lv===N.level&&!s.done)Object.assign(N,{cats:s.cats,marks:s.marks,errs:s.errs,lives:s.lives,pts:s.pts||0,hint:s.hint??2,auto:s.auto??2})}
  $('#c-lv').innerHTML=mode==='daily'?`Daily<b>#${DAYNO}</b>`:`Level<b>${N.level}</b>`;$('#c-mode').textContent=mode==='daily'?'Play levels':'Back to daily';napDraw()}
 const napSave=()=>{const o={cats:N.cats,marks:N.marks,errs:N.errs,lives:N.lives,done:N.done,pts:N.pts,hint:N.hint,auto:N.auto};if(N.mode==='daily')store.set('cats-d-'+TODAY,o);else store.set('cats-l',{...o,lv:N.level})};
@@ -844,8 +852,8 @@ function napDraw(){const{n,reg,pal,sol}=N.p;const pv=N._pv||{m:new Set,c:new Set
  $('#c-hint').querySelector('em').textContent=N.hint;$('#c-auto').querySelector('em').textContent=N.auto;$('#c-hint').disabled=!N.hint||N.done;$('#c-auto').disabled=!N.auto||N.done;$('#c-undo').disabled=!N.hist.length||N.done;{let d=0;$$('#nap .nc.nm').forEach(e=>e.style.setProperty('--d',d++))}N._pv={m:new Set(N.marks),c:new Set(N.cats),e:new Set(N.errs)};N._pl=N.lives;$('#nap').classList.toggle('win',!!N.done&&N.cats.length===n)}
 const snap=()=>{N.hist.push(N.marks.slice());if(N.hist.length>60)N.hist.shift()};
 function placeCat(i,free){N.cats.push(i);N.marks=N.marks.filter(x=>x!==i);if(!free)N.pts+=100;sfx.ding()}
-function napWinCheck(){if(N.cats.length===N.p.n){N.done=true;N.pts+=N.lives*100;napSave();napDraw();sfx.win();if(N.mode==='daily')record('cats',true);else{store.set('cat-level',N.level+1);store.set('cat-score',store.get('cat-score',0)+N.pts)}
-  setTimeout(()=>modal(`<h3>Purr-fect!</h3><p>Every cat found a cozy spot${N.lives<3?` with ${N.lives} ${N.lives===1?'treat':'treats'} to spare`:' without a single mistake'}. Score <b>${N.pts}</b>.</p>`,N.mode==='daily'?[['Copy result',()=>copy(`Daily Puzzles · Catnap #${DAYNO}\nScore ${N.pts} · ${'🐟'.repeat(N.lives)}${'▫️'.repeat(3-N.lives)}`)],['Play levels',()=>napLoad('free'),'ghost']]:[['Next level',()=>napLoad('free')],['Close',0,'ghost']]),500);return true}}
+function napWinCheck(){if(N.cats.length===N.p.n){N.done=true;N.pts+=N.lives*100;napSave();napDraw();sfx.win();if(N.mode==='daily')record('cats',true);else{if(N.level>=store.get('cat-level',1)){store.set('cat-level',N.level+1);store.set('cat-score',store.get('cat-score',0)+N.pts)}const st=store.get('cat-stars',{});st[N.level]=Math.max(st[N.level]||0,N.lives);store.set('cat-stars',st)}
+  setTimeout(()=>modal(`<h3>Purr-fect!</h3><p>Every cat found a cozy spot${N.lives<3?` with ${N.lives} ${N.lives===1?'treat':'treats'} to spare`:' without a single mistake'}. Score <b>${N.pts}</b>.</p>`+(N.mode==='daily'?'':'<p class="mstars">'+'★'.repeat(N.lives)+'<s>'+'★'.repeat(3-(N.lives))+'</s></p>'),N.mode==='daily'?[['Copy result',()=>copy(`Daily Puzzles · Catnap #${DAYNO}\nScore ${N.pts} · ${'🐟'.repeat(N.lives)}${'▫️'.repeat(3-N.lives)}`)],['Play levels',()=>napLoad('free'),'ghost']]:[['Next level',()=>napLoad('free',N.level+1)],['Close',0,'ghost']]),500);return true}}
 function napTap(i,mark){if(N.done||N.cats.includes(i)||N.errs.includes(i))return;
  if(mark){snap();const k=N.marks.indexOf(i);k<0?N.marks.push(i):N.marks.splice(k,1);sfx.scratch();napSave();napDraw();return}
  if(N.p.sol.includes(i)){placeCat(i)}else{N.errs.push(i);N.lives--;N.pts=Math.max(0,N.pts-50);sfx.wrong()}
@@ -884,6 +892,7 @@ function wDraw(rev){let h='';for(let r=0;r<6;r++){h+='<div class="wr">';const s=
  $('#kb').innerHTML=['qwertyuiop','asdfghjkl','-zxcvbnm+'].map(r=>'<div class="kr">'+[...r].map(c=>c==='+'?'<button class="k w" data-k="Enter">Enter</button>':c==='-'?'<button class="k w" data-k="Backspace" aria-label="Delete"><svg><use href="#i-del"/></svg></button>':`<button class="k ${ks[c]||''}${ks[c]&&ks[c]!==pks[c]&&W._ks?' kpop':''}" data-k="${c}">${c}</button>`).join('')+'</div>').join('');W._ks=ks}
 function wKey(k){if(W.done||W.busy)return;if(k==='Enter')return wSubmit();if(k==='Backspace'){W.cur=W.cur.slice(0,-1);wDraw();return}if(/^[a-z]$/.test(k)&&W.cur.length<5){W.cur+=k;wDraw();sfx.tap();$('#wb').children[W.rows.length]?.children[W.cur.length-1]?.classList.add('nw')}}
 function wSubmit(){const g=W.cur;if(g.length<5||!VALID.has(g)){toast(g.length<5?'Not enough letters':'Not in word list');sfx.thud();const el=$('#wb').children[W.rows.length];el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');return}
+ if(store.get('words-hard',false))for(const r of W.rows){const sc=score(r,W.ans);for(let i=0;i<5;i++){let why='';if(sc[i]==='g'&&g[i]!==r[i])why=`Letter ${i+1} must be ${r[i].toUpperCase()}`;else if(sc[i]==='y'&&!g.includes(r[i]))why=`Guess must contain ${r[i].toUpperCase()}`;if(why){toast('Hard mode: '+why);sfx.thud();const el=$('#wb').children[W.rows.length];el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');return}}}
  W.rows.push(g);W.cur='';const r=W.rows.length-1,won=g===W.ans;W.done=won||W.rows.length===6;W.busy=true;wSave();wDraw(r);const sc=score(g,W.ans);for(let i=0;i<5;i++)setTimeout(()=>sfx.flip(sc[i]),i*200+250);setTimeout(()=>{W.busy=false;wDraw();if(won){[...$('#wb').children[r].children].forEach((t,i)=>{t.style.animationDelay=i*.09+'s';t.classList.add('win')});sfx.win()}else if(W.done)sfx.lose();if(W.done)wEnd(won)},1400)}
 function wEnd(won){const n=W.rows.length;if(W.mode!=='daily'){const u=store.get('words-ust',{p:0,w:0,cur:0,best:0});u.p++;if(won){u.w++;u.cur++;u.best=Math.max(u.best,u.cur)}else u.cur=0;store.set('words-ust',u)}if(W.mode==='daily'){record('words',won);if(won&&store.get('words-dl','')!==TODAY){const d=store.get('words-dist',[0,0,0,0,0,0]);d[n-1]++;store.set('words-dist',d);store.set('words-dl',TODAY)}}
  const grid=W.rows.map(w=>[...score(w,W.ans)].map(c=>({g:'🟩',y:'🟨',x:'⬜'})[c]).join('')).join('\n');
@@ -903,14 +912,15 @@ const coKey=()=>CO.mode==='daily'?'coins-d-'+TODAY:'coins-free';
 const coRand=()=>rng(hash((CO.mode==='daily'?'dub'+TODAY:'free'+CO.seed)+'#'+CO.n))();
 const coGrid=()=>{const g=[...Array(4)].map(()=>Array(4).fill(null));for(const t of CO.tiles)if(!t.dead)g[t.r][t.c]=t;return g};
 function coSpawn(){const g=coGrid(),free=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!g[r][c])free.push([r,c]);if(!free.length)return;const x=coRand();CO.n++;const y=coRand();CO.n++;const[r,c]=free[Math.floor(x*free.length)];CO.tiles.push({id:++CO.id,r,c,v:y<.9?2:4,fresh:true})}
-function coSave(){store.set(coKey(),{tiles:CO.tiles.filter(t=>!t.dead).map(t=>[t.r,t.c,t.v]),score:CO.score,n:CO.n,over:CO.over,won:CO.won,seed:CO.seed})}
+function coSave(){store.set(coKey(),{tiles:CO.tiles.filter(t=>!t.dead).map(t=>[t.r,t.c,t.v]),score:CO.score,n:CO.n,over:CO.over,won:CO.won,seed:CO.seed,ham:CO.ham})}
 function coLoad(mode,fresh){CO.mode=mode;const s=fresh?null:store.get(coKey());CO.id=0;CO.undo=null;
- if(s){CO.tiles=s.tiles.map(([r,c,v])=>({id:++CO.id,r,c,v}));CO.score=s.score;CO.n=s.n;CO.over=s.over;CO.won=s.won;CO.seed=s.seed}
- else{CO._nb=false;CO.tiles=[];CO.score=0;CO.n=0;CO.over=false;CO.won=false;CO.seed=Math.floor(Math.random()*1e9);coSpawn();coSpawn();coSave()}
+ if(s){CO.tiles=s.tiles.map(([r,c,v])=>({id:++CO.id,r,c,v}));CO.score=s.score;CO.n=s.n;CO.over=s.over;CO.won=s.won;CO.seed=s.seed;CO.ham=s.ham??1}
+ else{CO._nb=false;CO.tiles=[];CO.score=0;CO.n=0;CO.over=false;CO.won=false;CO.seed=Math.floor(Math.random()*1e9);CO.ham=1;coSpawn();coSpawn();coSave()}
  $('#co-mode').textContent=mode==='daily'?'Today':'Score';$('#co-title').textContent=mode==='daily'?'Doubloons · Daily':'Doubloons';
  $('#co-new').hidden=mode==='daily';$('#co-daily').hidden=mode==='daily';$('#co-new').textContent='New game';
  if(mode==='daily'){$('#co-new').hidden=false;$('#co-new').textContent='Endless chest'}
- coDraw(true)}
+ CO.hamOn=false;coHamUI();coDraw(true)}
+function coHamUI(){const b=$('#co-ham');b.querySelector('em').textContent=CO.ham;b.disabled=!CO.ham||CO.over;b.classList.toggle('on',!!CO.hamOn);$('#chest').classList.toggle('aim',!!CO.hamOn)}
 function coDraw(all){const b=$('#chest');if(all){b.innerHTML='';for(let r=0;r<4;r++)for(let c=0;c<4;c++){const s=document.createElement('div');s.className='sl';s.style.left=s.style.top='var(--gap)';s.style.transform=`translate(calc(${c}*(100% + var(--gap))),calc(${r}*(100% + var(--gap))))`;b.append(s)}}
  const have=new Map([...b.querySelectorAll('.coin')].map(e=>[+e.dataset.id,e]));
  for(const t of CO.tiles){let e=have.get(t.id);if(!e){e=document.createElement('div');e.className='coin';e.dataset.id=t.id;e.innerHTML='<i></i><span></span>';e.style.left=e.style.top='var(--gap)';b.append(e);if(t.fresh&&!all)e.classList.add('new')}have.delete(t.id);t.fresh=false;
@@ -929,11 +939,13 @@ function coMove(dir){if(coBusy||CO.over)return;const[dr,dc]=[[0,-1],[0,1],[-1,0]
  CO.undo=before;coBusy=true;coDraw();sfx3.slide();
  setTimeout(()=>{CO.tiles=CO.tiles.filter(t=>!t.dead);for(const t of pops){t.v=t.nv;delete t.nv}CO.score+=gain;coSpawn();coDraw();if(gain){const pl=document.createElement('span');pl.className='coplus';pl.textContent='+'+gain;$('#co-score').parentNode.append(pl);setTimeout(()=>pl.remove(),950)}
   for(const t of pops){const e=$(`#chest .coin[data-id="${t.id}"]`);if(e){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
-  if(gain){const tv=Math.max(...pops.map(t=>t.v));sfx3.clink(tv);if(tv>=128)$('#chest').animate([{filter:'brightness(1)'},{filter:'brightness(1.25) saturate(1.2)'},{filter:'brightness(1)'}],{duration:500})}coBusy=false;
+  if(gain){const tv=Math.max(...pops.map(t=>t.v));if(tv>=256&&CO.ham<3){CO.ham++;coHamUI();setTimeout(()=>{toast('A '+tv+' coin! You earned a hammer');sfx.ding()},300)}sfx3.clink(tv);if(tv>=128)$('#chest').animate([{filter:'brightness(1)'},{filter:'brightness(1.25) saturate(1.2)'},{filter:'brightness(1)'}],{duration:500})}coBusy=false;
   if(!CO.won&&CO.tiles.some(t=>t.v>=2048)){CO.won=true;sfx.win();modal('<h3>2048 doubloons!</h3><p>You stacked the legendary coin. Keep going to see how rich you can get.</p>',[['Keep playing']])}
-  if(!coCanMove()){CO.over=true;CO.undo=null;sfx.lose();{const ch=$('#chest');ch.classList.remove('over');void ch.offsetWidth;ch.classList.add('over')}if(CO.mode==='daily')record('coins',true);const top=Math.max(...CO.tiles.map(t=>t.v));
+  if(!coCanMove()&&CO.ham>0){CO.hamOn=true;coHamUI();toast('No moves left. Smash a coin with your hammer')}else if(!coCanMove()){CO.over=true;CO.undo=null;sfx.lose();{const ch=$('#chest');ch.classList.remove('over');void ch.offsetWidth;ch.classList.add('over')}if(CO.mode==='daily')record('coins',true);const top=Math.max(...CO.tiles.map(t=>t.v));
    setTimeout(()=>modal(`<h3>The chest is full</h3><p>No more moves. You finished with <b>${CO.score.toLocaleString()}</b> points and a top coin of <b>${top}</b>.</p>`,CO.mode==='daily'?[['Copy result',()=>copy(`Daily Puzzles · Doubloons #${DAYNO}\n${CO.score.toLocaleString()} points · top coin ${top}`)],['Endless chest',()=>coLoad('free',true),'ghost']]:[['New game',()=>coLoad('free',true)],['Close',null,'ghost']]),500)}
   coSave();coDraw()},RM?0:115)}
+$('#co-ham').onclick=()=>{if(!CO.ham||CO.over)return;CO.hamOn=!CO.hamOn;sfx.tap();coHamUI();if(CO.hamOn)toast('Tap a coin to smash it')};
+$('#chest').addEventListener('click',e=>{if(!CO.hamOn||coBusy)return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.coin');if(!el)return;const t=CO.tiles.find(x=>x.id===+el.dataset.id);if(!t)return;CO.hamOn=false;CO.ham--;CO.undo=null;el.classList.add('smash');noise(.2,1800,300,.3,1);tone(120,0,.18,'sine',.2,60);buzz([30,40,20]);coBusy=true;setTimeout(()=>{CO.tiles=CO.tiles.filter(x=>x!==t);coBusy=false;coSave();coDraw();coHamUI()},320)});
 $('#co-undo').onclick=()=>{if(!CO.undo||coBusy)return;CO.tiles=CO.undo.tiles.map(t=>({...t,fresh:false}));CO.score=CO.undo.score;CO.n=CO.undo.n;CO.undo=null;CO.over=false;coSave();coDraw(true)};
 $('#co-new').onclick=()=>{if(CO.mode==='daily'){coLoad('free');return}modal('<h3>Start a new chest?</h3><p>This game will be lost.</p>',[['New game',()=>coLoad('free',true)],['Cancel',null,'ghost']])};
 $('#co-daily').onclick=()=>coLoad('daily');
@@ -952,7 +964,7 @@ function yGen(n,seed){const r=rng(seed);let p=[];for(let i=0;i<n;i++)for(let j=0
  const sol=[];let o=0;for(const l of len){sol.push(p.slice(o,o+l));o+=l}
  // avoid boring threads whose two buttons touch: merge them into a neighbour when possible
  return sol}
-function yNew(mode,fresh){Y.mode=mode;let seed,n;if(mode==='daily'){n=7;seed=hash('stitch'+TODAY)}else{Y.lv=store.get('yarn-lv',1);n=[5,5,6,6,7,7,8,8,9][Math.min(8,Y.lv-1)]||9;seed=hash('lv'+Y.lv)}
+function yNew(mode,fresh,lvl){Y.mode=mode;let seed,n;if(mode==='daily'){n=7;seed=hash('stitch'+TODAY)}else{Y.lv=lvl||store.get('yarn-lv',1);n=[5,5,6,6,7,7,8,8,9][Math.min(8,Y.lv-1)]||9;seed=hash('lv'+Y.lv)}
  Y.n=n;Y._pc=null;{const sv=$('#ysvg');sv.classList.add('fresh');clearTimeout(Y._ft);Y._ft=setTimeout(()=>sv.classList.remove('fresh'),1200)}Y.sol=yGen(n,seed);Y.ends=Y.sol.map(s=>[s[0],s.at(-1)]);const s=fresh?null:store.get(mode==='daily'?'yarn-d-'+TODAY:'yarn-lv-state');
  if(s&&s.n===n&&s.lv===(mode==='daily'?0:Y.lv)){Y.paths=s.paths;Y.moves=s.moves;Y.hint=s.hint;Y.done=s.done}else{Y.paths=Y.sol.map(()=>[]);Y.moves=0;Y.hint=0;Y.done=false}
  $('#y-title').textContent=mode==='daily'?'Stitchwork · Daily':'Stitchwork';$('#y-lv').innerHTML=mode==='daily'?`Daily <b>#${DAYNO}</b>`:`Level <b>${Y.lv}</b>`;$('#y-mode').textContent=mode==='daily'?'Play levels':"Today's puzzle";yDraw()}
@@ -968,9 +980,9 @@ function yDraw(){const n=Y.n,sv=$('#ysvg');sv.setAttribute('viewBox',`0 0 ${n} $
  sv.innerHTML=h;const pairs=Y.ends.filter((_,c)=>yComplete(c)).length,fill=own.filter(v=>v>=0).length;
  $('#y-pairs').textContent=pairs+'/'+Y.ends.length;$('#y-fill').textContent=Math.round(fill/(n*n)*100)+'%';$('#y-moves').textContent=Y.moves;$('#y-hint').textContent='Show a thread'+(Y.hint?` (${Y.hint})`:'')}
 function yCheck(){const n=Y.n,all=Y.ends.every((_,c)=>yComplete(c));if(!all)return;const fill=Y.paths.reduce((s,p)=>s+p.length,0);if(fill<n*n){toast('Every square needs a thread');return}
- Y.done=true;ySave();sfx.win();{const hp=$('.hoop');hp.classList.remove('win');void hp.offsetWidth;hp.classList.add('win')}if(Y.mode==='daily')record('yarn',true);
- const perfect=Y.moves<=Y.ends.length&&!Y.hint;setTimeout(()=>modal(`<h3>${perfect?'Perfect stitching!':'All sewn up!'}</h3><p>Every button is joined and every square is covered, in ${Y.moves} ${Y.moves===1?'move':'moves'}${Y.hint?` with ${Y.hint} ${Y.hint===1?'hint':'hints'}`:''}.</p>`,
-  Y.mode==='daily'?[['Copy result',()=>copy(`Daily Puzzles · Stitchwork #${DAYNO}\n${Y.moves} moves${Y.hint?` · ${Y.hint} hints`:''}${perfect?' · perfect':''}`)],['Play levels',()=>yNew('levels'),'ghost']]:[['Next level',()=>{store.set('yarn-lv',Y.lv+1);yNew('levels',true)}]]),900)}
+ Y.done=true;ySave();Y.stars=Y.hint?1:Y.moves<=Y.ends.length+2?3:2;if(Y.mode!=='daily'){const st=store.get('yarn-stars',{});st[Y.lv]=Math.max(st[Y.lv]||0,Y.stars);store.set('yarn-stars',st)}sfx.win();{const hp=$('.hoop');hp.classList.remove('win');void hp.offsetWidth;hp.classList.add('win')}if(Y.mode==='daily')record('yarn',true);
+ const perfect=Y.moves<=Y.ends.length&&!Y.hint;setTimeout(()=>modal(`<h3>${perfect?'Perfect stitching!':'All sewn up!'}</h3><p>Every button is joined and every square is covered, in ${Y.moves} ${Y.moves===1?'move':'moves'}${Y.hint?` with ${Y.hint} ${Y.hint===1?'hint':'hints'}`:''}.</p>`+(Y.mode==='daily'?'':'<p class="mstars">'+'★'.repeat(Y.stars)+'<s>'+'★'.repeat(3-(Y.stars))+'</s></p>'),
+  Y.mode==='daily'?[['Copy result',()=>copy(`Daily Puzzles · Stitchwork #${DAYNO}\n${Y.moves} moves${Y.hint?` · ${Y.hint} hints`:''}${perfect?' · perfect':''}`)],['Play levels',()=>yNew('levels'),'ghost']]:[['Next level',()=>{store.set('yarn-lv',Math.max(store.get('yarn-lv',1),Y.lv+1));yNew('levels',true,Y.lv+1)}]]),900)}
 function yCell(e){const r=$('#ysvg').getBoundingClientRect(),n=Y.n;const x=Math.floor((e.clientX-r.left)/r.width*n),y=Math.floor((e.clientY-r.top)/r.height*n);return x<0||y<0||x>=n||y>=n?-1:y*n+x}
 const yEndOf=v=>Y.ends.findIndex(e=>e.includes(v));
 function yStep(v){const d=Y.drag;if(!d)return;const p=Y.paths[d.c],n=Y.n;const last=p.at(-1);if(v===last)return;
@@ -1004,13 +1016,16 @@ const B={mode:'daily',blobs:[],score:0,n:0,over:false,aim:50,next:0,cur:0,cool:0
 const bcv=$('#bcv'),bg=bcv.getContext('2d');
 const bKey=()=>B.mode==='daily'?'blob-d-'+TODAY:'blob-free';
 const bTier=n=>{const r=rng(hash((B.mode==='daily'?'blob'+TODAY:'bf'+B.seed)+'#'+n))();return r<.3?0:r<.58?1:r<.8?2:r<.94?3:4};
-function bSave(){store.set(bKey(),{blobs:B.blobs.filter(b=>!b.dead).map(b=>[+b.x.toFixed(2),+b.y.toFixed(2),b.t]),score:B.score,n:B.n,over:B.over,seed:B.seed})}
+function bSave(){store.set(bKey(),{blobs:B.blobs.filter(b=>!b.dead).map(b=>[+b.x.toFixed(2),+b.y.toFixed(2),b.t]),score:B.score,n:B.n,over:B.over,seed:B.seed,pw:B.pw})}
 function bLoad(mode,fresh){B.mode=mode;const s=fresh?null:store.get(bKey());B.blobs=[];B.fx=[];B.danger=0;B.combo=0;
- if(s){B.score=s.score;B.n=s.n;B.over=s.over;B.seed=s.seed||0;for(const[x,y,t]of s.blobs)B.blobs.push(bNew(x,y,t,true))}else{B.score=0;B.n=0;B.over=false;B.seed=Math.floor(Math.random()*1e9);bSave()}
+ B.pw=s&&s.pw?s.pw:{shake:1,pop:1};if(s){B.score=s.score;B.n=s.n;B.over=s.over;B.seed=s.seed||0;for(const[x,y,t]of s.blobs)B.blobs.push(bNew(x,y,t,true))}else{B.score=0;B.n=0;B.over=false;B.seed=Math.floor(Math.random()*1e9);bSave()}
  B.cur=bTier(B.n);B.next=bTier(B.n+1);B.found=store.get('blob-found',[0,1,2,3,4]);
  $('#b-daily').hidden=mode==='daily';$('#b-title').textContent=mode==='daily'?'Blobbles · Daily':'Blobbles';$('#b-new').textContent=mode==='daily'?'Endless jar':'New jar';bHud();bStart()}
 function bNew(x,y,t,still){return{id:++B.id,x,y,px:x,py:y,t,r:BT[t].r,born:performance.now(),pop:still?1:0,blink:Math.random()*4,wob:0,wv:0,ang:Math.PI/2,rot:0,surp:0,idle:2+Math.random()*5}}
-function bHud(){bumpEl($('#b-score'),B.score.toLocaleString());const best=Math.max(store.get('blob-best',0),B.score);store.set('blob-best',best);$('#b-best').textContent=best.toLocaleString();
+function bPwUI(){if(!B.pw)return;for(const k of['shake','pop']){const b=$('#b-'+k);b.querySelector('em').textContent=B.pw[k];b.disabled=!B.pw[k]||B.over}}
+$('#b-shake').onclick=()=>{if(!B.pw?.shake||B.over)return;B.pw.shake--;for(const b of B.blobs){if(b.dead)continue;b.px=b.x+(Math.random()-.5)*3;b.py=b.y+2+Math.random()*3;b.wv+=.6}noise(.45,300,900,.25,.7);buzz([40,30,40,30,40]);bPwUI();bSave()};
+$('#b-pop').onclick=()=>{if(!B.pw?.pop||B.over)return;const L=B.blobs.filter(b=>!b.dead&&b.pop>=1);if(!L.length)return;const top=L.reduce((a,b)=>b.y-b.r<a.y-a.r?b:a);top.dead=true;B.pw.pop--;tone(900,0,.08,'sine',.12,1600);noise(.12,3000,800,.2,1.5);buzz(25);B.fx.push({k:'big',x:top.x,y:top.y,s:'Pop!',t:0,life:.8});bPwUI();bSave()};
+function bHud(){bPwUI();bumpEl($('#b-score'),B.score.toLocaleString());const best=Math.max(store.get('blob-best',0),B.score);store.set('blob-best',best);$('#b-best').textContent=best.toLocaleString();
  $('#b-next').innerHTML=`<svg viewBox="-12 -12 24 24">${bFaceSVG(B.next)}</svg>`;
  $('#b-chain').innerHTML=BT.map((t,i)=>B.found.includes(i)?`<svg viewBox="-12 -12 24 24" class="${i===B._nf?'nw':''}" title="${BNAME[i]}">${bFaceSVG(i)}</svg>`:'<span>?</span>').join('')}
 function bFaceSVG(t){const c=BT[t].c==='rainbow'?'url(#rbw)':BT[t].c;return`<circle r="10.5" fill="${c}" stroke="${BT[t].d}" stroke-width="1.6"/><circle cx="-3.4" cy="-1.5" r="2.6" fill="#fff"/><circle cx="3.4" cy="-1.5" r="2.6" fill="#fff"/><circle cx="-3" cy="-1.2" r="1.3" fill="#1d1b22"/><circle cx="3.8" cy="-1.2" r="1.3" fill="#1d1b22"/>`}
@@ -1041,7 +1056,7 @@ function bMerge(a,b){a.dead=b.dead=true;const t=a.t+1,mx=(a.x+b.x)/2,my=(a.y+b.y
  const n=bNew(mx,my,t);n.px=mx-((a.x-a.px)+(b.x-b.px))/2;n.py=my-((a.y-a.py)+(b.y-b.py))/2;n.wv=3.5;B.blobs.push(n);for(const o of B.blobs){if(o===n||o.dead)continue;const dx=o.x-mx,dy=o.y-my,d=Math.hypot(dx,dy)||1;if(d<n.r+o.r+10){const f=Math.min(.35,(n.r+o.r+10-d)*.03);o.px-=dx/d*f;o.py-=dy/d*f;o.wv+=2.2;o.ang=Math.atan2(dy,dx);o.surp=.35}}
  const pts=(t+1)*(t+2)/2*2;B.score+=pts*B.combo;B.fx.push({k:'txt',x:mx,y:my-n.r,s:'+'+pts*B.combo,t:0,life:.9},{k:'ring',x:mx,y:my,r:n.r,c:BT[t].c,t:0,life:.35});
  if(B.combo>=2)B.fx.push({k:'big',x:50,y:58,s:['','','Nice!','Great!','Amazing!','Blobtastic!'][Math.min(5,B.combo)]+' x'+B.combo,t:0,life:1});
- sfx.merge(t);if(!B.found.includes(t)){B.found.push(t);B._nf=t;store.set('blob-found',B.found);B.fx.push({k:'big',x:50,y:46,s:'New blob: '+BNAME[t]+'!',t:0,life:1.6});setTimeout(()=>sfx.ding(),120)}
+ sfx.merge(t);if(t>=6&&B.pw){const k=t%2?'pop':'shake';if(B.pw[k]<3){B.pw[k]++;bPwUI();toast(k==='pop'?'You earned a Pop!':'You earned a Shake!')}}if(!B.found.includes(t)){B.found.push(t);B._nf=t;store.set('blob-found',B.found);B.fx.push({k:'big',x:50,y:46,s:'New blob: '+BNAME[t]+'!',t:0,life:1.6});setTimeout(()=>sfx.ding(),120)}
  bHud();bSave()}
 function bOver(){B.over=true;bSave();sfx.lose();if(B.mode==='daily')record('blob',true);const big=Math.max(-1,...B.blobs.map(b=>b.t));
  setTimeout(()=>modal(`<h3>The jar overflowed</h3><p>You scored <b>${B.score.toLocaleString()}</b>${big>=0?` and grew a <b>${BNAME[big]}</b>`:''}.</p>`,B.mode==='daily'?[['Copy result',()=>copy(`Daily Puzzles · Blobbles #${DAYNO}\n${B.score.toLocaleString()} points · biggest: ${BNAME[big]||'none'}`)],['Endless jar',()=>bLoad('free',true),'ghost']]:[['New jar',()=>bLoad('free',true)],['Close',null,'ghost']]),700)}
@@ -1742,13 +1757,13 @@ const LOBBY={
  cats:{name:'Catnap',acc:'#8a6fd0',bg:'#f5f0ea',tag:'One cat in every color, row and column. Cats can\'t touch.',help:'#c-help',
   items(){const d=store.get('cats-d-'+TODAY),lv=store.get('cat-level',1),l=store.get('cats-l');const ds=d?(d.done?(d.lives>0?'Solved today':'Out of treats today'):(d.cats.length||d.marks.length?'In progress':'New today')):'New today';
    return[{t:(d&&!d.done&&(d.cats.length||d.marks.length)?'Continue daily':'Daily puzzle')+' #'+DAYNO,s:ds+' · 7×7',fn:()=>napLoad('daily'),p:!(d&&d.done)},
-    {t:(l&&l.lv===lv&&!l.done&&(l.cats.length||l.marks.length)?'Continue level ':'Level ')+lv,s:'Levels get bigger as you go · '+(lv<3?'5×5':lv<7?'6×6':'7×7'),fn:()=>napLoad('free'),p:!!(d&&d.done)}]},
+    {t:(l&&l.lv===lv&&!l.done&&(l.cats.length||l.marks.length)?'Continue level ':'Level ')+lv,s:'Levels get bigger as you go · '+(lv<3?'5×5':lv<7?'6×6':'7×7'),fn:()=>napLoad('free'),p:!!(d&&d.done)},{t:'All levels',s:levelSum('cat-stars',lv),fn:()=>levelPick('Catnap levels',lv,store.get('cat-stars',{}),n=>napLoad('free',n),'cats'),stay:1}]},
   stats(){const s=daily('cats');return[[s.cur,'Streak'],[store.get('cat-level',1)-1,'Levels'],[store.get('cat-score',0),'Score']]}},
  words:{name:'Wordwell',acc:'#5a9a55',bg:'#ffffff',tag:'Guess the five-letter word in six tries.',help:'#w-help',
   items(){const d=store.get('words-d-'+TODAY),ans=ORDER[(DAYNO-1)%ORDER.length],u=store.get('words-u');const dd=d&&d.ans===ans?d:null;
    return[{t:(dd&&!dd.done&&dd.rows.length?'Continue daily':'Daily word')+' #'+DAYNO,s:dd?(dd.done?(dd.rows.at(-1)===ans?`Solved in ${dd.rows.length}`:'Missed today'):dd.rows.length?`${dd.rows.length} of 6 guesses`:'New today'):'New today',fn:()=>wLoad('daily'),p:!(dd&&dd.done)},
     {t:u&&!u.done&&u.rows.length?'Continue unlimited':'Unlimited',s:u&&!u.done&&u.rows.length?`${u.rows.length} of 6 guesses`:'Play as many words as you like',fn:()=>wLoad('free'),p:!!(dd&&dd.done)},
-    {t:'Statistics',s:'Guess distribution and streaks',fn:()=>{wLoad(W.mode||'daily');wStats('Statistics')}}]},
+    {t:'Hard mode: '+(store.get('words-hard',false)?'On':'Off'),s:'Letters you find must be used in later guesses',fn:()=>{const h=!store.get('words-hard',false);store.set('words-hard',h);toast(h?'Hard mode on':'Hard mode off')},stay:1},{t:'Statistics',s:'Guess distribution and streaks',fn:()=>{wLoad(W.mode||'daily');wStats('Statistics')}}]},
   stats(){const s=daily('words'),u=store.get('words-ust',{p:0,w:0,cur:0,best:0});return[[s.cur,'Daily streak'],[s.played?Math.round(s.won/s.played*100)+'%':'–','Daily wins'],[u.w,'Unlimited wins']]}},
  coins:{name:'Doubloons',acc:'#c98a10',bg:'#fff6e3',tag:'Slide matching coins together until you strike 2048.',help:'#co-help',
   items(){const d=store.get('coins-d-'+TODAY),f=store.get('coins-free');
@@ -1759,7 +1774,7 @@ const LOBBY={
  yarn:{name:'Stitchwork',acc:'#d0473f',bg:'#efe7da',tag:'Join every pair of buttons with yarn and cover the whole hoop.',help:'#y-help',
   items(){const d=store.get('yarn-d-'+TODAY),lv=store.get('yarn-lv',1),l=store.get('yarn-lv-state');const n=[5,5,6,6,7,7,8,8,9][Math.min(8,lv-1)]||9;
    return[{t:(d&&!d.done&&d.moves?'Continue daily':'Daily hoop')+' #'+DAYNO,s:d?(d.done?`Sewn up in ${d.moves} moves`:d.moves?`${d.moves} moves so far`:'New today'):'New today · 7×7',fn:()=>yNew('daily'),p:!(d&&d.done)},
-    {t:(l&&l.lv===lv&&!l.done&&l.moves?'Continue level ':'Level ')+lv,s:`${n}×${n} hoop · levels grow up to 9×9`,fn:()=>yNew('levels'),p:!!(d&&d.done)}]},
+    {t:(l&&l.lv===lv&&!l.done&&l.moves?'Continue level ':'Level ')+lv,s:`${n}×${n} hoop · levels grow up to 9×9`,fn:()=>yNew('levels'),p:!!(d&&d.done)},{t:'All levels',s:levelSum('yarn-stars',lv),fn:()=>levelPick('Stitchwork levels',lv,store.get('yarn-stars',{}),n=>yNew('levels',false,n),'yarn'),stay:1}]},
   stats(){return[[daily('yarn').cur,'Streak'],[store.get('yarn-lv',1)-1,'Levels']]}},
  blob:{name:'Blobbles',acc:'#e0563f',bg:'#f4f1ea',tag:'Drop blobs, merge matching ones and grow the Rainbow blob.',help:'#b-help',
   items(){const d=store.get('blob-d-'+TODAY),f=store.get('blob-free');
@@ -1774,12 +1789,16 @@ function lobbyEl(id){const sec=$('#v-'+id);let el=sec.querySelector('.lobby');if
 function lobbyShow(id){const L=LOBBY[id],el=lobbyEl(id),its=L.items();
  el.querySelector('.lb-btns').innerHTML=its.map((it,i)=>`<button class="lb-b${it.p?' pri':''}" data-i="${i}"><b>${it.t}</b><small>${it.s}</small><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
  el.querySelector('.lb-stats').innerHTML=L.stats().map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
- el.querySelector('.lb-btns').onclick=e=>{const b=e.target.closest('.lb-b');if(!b)return;sfx.tap();lobbyHide(id);its[+b.dataset.i].fn()};
+ el.querySelector('.lb-btns').onclick=e=>{const b=e.target.closest('.lb-b');if(!b)return;sfx.tap();const it=its[+b.dataset.i];if(it.stay){it.fn();if(!$('#modal').hidden)return;lobbyShow(id);return}lobbyHide(id);it.fn()};
  el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');document.querySelector('meta[name=theme-color]').content=getComputedStyle(el).backgroundColor||L.bg;
  setTimeout(()=>{(el.querySelector('.lb-b.pri')||el.querySelector('.lb-b'))?.focus({preventScroll:true})},50)}
 function lobbyHide(id){const el=$('#v-'+id+' .lobby');if(el)el.hidden=true}
 const lobbyOpen=()=>LOBBY[view]&&!$('#v-'+view+' .lobby')?.hidden;
 for(const id of Object.keys(LOBBY)){const back=$(`#v-${id} .gbar a.ic[href="#home"], #v-${id} .chd a.rb[href="#home"]`);if(back)back.addEventListener('click',e=>{if(!lobbyOpen()){e.preventDefault();sfx.tap();lobbyShow(id)}})}
+
+function levelSum(key,lv){const st=store.get(key,{}),n=Object.values(st).reduce((a,b)=>a+b,0);return`${lv-1} cleared · ${n} of ${(lv-1)*3} stars · replay any level`}
+function levelPick(title,lv,st,go,id){const top=Math.max(lv,1);let h='<div class="lvgrid">';for(let i=1;i<=top;i++){const s=st[i]||0;h+=`<button data-l="${i}" class="${i===lv?'cur':''}"><b>${i}</b><span>${[0,1,2].map(k=>`<i class="${k<s?'on':''}"></i>`).join('')}</span></button>`}
+ modal(`<h3>${title}</h3><p>Replay any level you've reached to earn all three stars.</p>${h}</div>`,[['Close']]);$('#mbox .lvgrid').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;$('#modal').hidden=true;sfx.tap();lobbyHide(id);go(+b.dataset.l)}}
 
 /* home carousel: swipe on phone, arrow keys / buttons / drag on computer */
 const homeCar=(()=>{const tr=$('#v-home .cards'),cards=[...tr.children],dots=$('#v-home .cdots');
